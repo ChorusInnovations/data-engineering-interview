@@ -12,7 +12,7 @@ DB_CONFIG = {
     "user": "user",
     "password": "password",
     "host": "localhost",
-    "port": "5432"
+    "port": "15432"
 }
 
 # Connect to PostgreSQL
@@ -36,7 +36,7 @@ for _ in range(NUM_PATIENTS):
     patient_id = str(uuid.uuid4())
     patients.append(patient_id)
     cursor.execute("""
-        INSERT INTO "Patient" (id, identifier, name, gender, birth_date, address, telecom, active, created_at)
+        INSERT INTO patient (id, identifier, name, gender, birth_date, address, telecom, active, created_at)
         VALUES (%s, %s, %s, %s, %s, %s, %s, %s, NOW())
     """, (patient_id, fake.unique.uuid4(), fake.name(), random.choice(["Male", "Female", "Other"]),
           fake.date_of_birth(minimum_age=20, maximum_age=80), fake.address(), fake.email(), True))
@@ -46,7 +46,7 @@ for _ in range(NUM_PRACTITIONERS):
     practitioner_id = str(uuid.uuid4())
     practitioners.append(practitioner_id)
     cursor.execute("""
-        INSERT INTO "Practitioner" (id, identifier, name, specialty, telecom, active, created_at)
+        INSERT INTO practitioner (id, identifier, name, specialty, telecom, active, created_at)
         VALUES (%s, %s, %s, %s, %s, %s, NOW())
     """, (practitioner_id, fake.unique.uuid4(), fake.name(), fake.job(), fake.email(), True))
 
@@ -55,7 +55,7 @@ for _ in range(NUM_ENCOUNTERS):
     encounter_id = str(uuid.uuid4())
     encounters.append(encounter_id)
     cursor.execute("""
-        INSERT INTO "Encounter" (id, patient_id, practitioner_id, status, encounter_date, reason, created_at)
+        INSERT INTO encounter (id, patient_id, practitioner_id, status, encounter_date, reason, created_at)
         VALUES (%s, %s, %s, %s, %s, %s, NOW())
     """, (encounter_id, random.choice(patients), random.choice(practitioners),
           random.choice(["planned", "in-progress", "finished", "cancelled"]),
@@ -64,7 +64,7 @@ for _ in range(NUM_ENCOUNTERS):
 # Insert Observations
 for _ in range(NUM_OBSERVATIONS):
     cursor.execute("""
-        INSERT INTO "Observation" (id, patient_id, encounter_id, type, value, unit, recorded_at)
+        INSERT INTO observation (id, patient_id, encounter_id, type, value, unit, recorded_at)
         VALUES (%s, %s, %s, %s, %s, %s, NOW())
     """, (str(uuid.uuid4()), random.choice(patients), random.choice(encounters),
           random.choice(["Blood Pressure", "Heart Rate", "Temperature"]),
@@ -74,7 +74,7 @@ for _ in range(NUM_OBSERVATIONS):
 # Insert Medication Requests
 for _ in range(NUM_MEDICATIONS):
     cursor.execute("""
-        INSERT INTO "MedicationRequest" (id, patient_id, practitioner_id, medication_name, dosage, status, created_at)
+        INSERT INTO medication_request (id, patient_id, practitioner_id, medication_name, dosage, status, created_at)
         VALUES (%s, %s, %s, %s, %s, %s, NOW())
     """, (str(uuid.uuid4()), random.choice(patients), random.choice(practitioners),
           random.choice(["Aspirin", "Metformin", "Lisinopril", "Ibuprofen"]),
